@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>گوش کن و پیدا کن | بازی آموزشی کودکانه</title>
+
+  <!-- فونت فارسی وزیرمتن برای خوانایی و زیبایی کودکانه -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================
+       متغیرها و استایل پایه
+       ============================ */
+    :root {
+      --bg-grad-1: #fff5e6;
+      --bg-grad-2: #e6f7ff;
+      --bg-grad-3: #f9e8ff;
+      --primary: #ff7b54;
+      --primary-dark: #e85d35;
+      --secondary: #4dabf7;
+      --secondary-dark: #2f8be0;
+      --success: #2ecc71;
+      --success-dark: #22a85a;
+      --warning: #ffb703;
+      --danger: #ff5c77;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --shadow-soft: 0 12px 30px rgba(45, 52, 54, 0.1);
+      --shadow-btn: 0 6px 0;
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      padding: 16px;
+    }
+
+    /* اشکال تزئینی شناور در پس‌زمینه */
+    .bg-bubble {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatBubble 12s infinite ease-in-out alternate;
+    }
+    .b1 { width: 180px; height: 180px; background: #ffd166; top: -40px; right: -40px; animation-delay: 0s; }
+    .b2 { width: 220px; height: 220px; background: #a8dadc; bottom: -60px; left: -50px; animation-delay: 2s; }
+    .b3 { width: 110px; height: 110px; background: #ffafcc; top: 30%; left: 6%; animation-delay: 4s; }
+    .b4 { width: 140px; height: 140px; background: #cdb4db; bottom: 18%; right: 5%; animation-delay: 1s; }
+
+    @keyframes floatBubble {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-24px) scale(1.06); }
+    }
+
+    /* بوم جشن کاغذرنگی (Confetti) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ============================
+       کانتینر اصلی و صفحات
+       ============================ */
+    .app-shell {
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .screen {
+      display: none;
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    /* ============================
+       صفحه شروع (Intro)
+       ============================ */
+    .bismillah-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #fff0f6, #e7f5ff);
+      color: #5c7cfa;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid #d0ebff;
+      margin-bottom: 14px;
+    }
+
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      display: block;
+      animation: gentleBounce 2.8s infinite ease-in-out;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .main-title {
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff7b54, #ff4d6d, #5c7cfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }
+
+    .name-box {
+      max-width: 360px;
+      margin: 0 auto 22px;
+      text-align: center;
+    }
+
+    .name-label {
+      display: block;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #495057;
+      margin-bottom: 10px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      border-radius: var(--radius-md);
+      border: 3px solid #ffd8a8;
+      background: #fff9f2;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    .name-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 5px rgba(255, 123, 84, 0.18);
+    }
+
+    /* دکمه‌های سه‌بعدی کودکانه */
+    .btn {
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 34px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+      position: relative;
+      text-decoration: none;
+    }
+    .btn:active {
+      transform: translateY(4px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ff926b 0%, var(--primary) 100%);
+      color: #fff;
+      box-shadow: var(--shadow-btn) var(--primary-dark), 0 12px 24px rgba(255, 123, 84, 0.32);
+    }
+    .btn-primary:active { box-shadow: 0 2px 0 var(--primary-dark); }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #74c0fc 0%, var(--secondary) 100%);
+      color: #fff;
+      box-shadow: var(--shadow-btn) var(--secondary-dark), 0 10px 20px rgba(77, 171, 247, 0.28);
+    }
+    .btn-secondary:active { box-shadow: 0 2px 0 var(--secondary-dark); }
+
+    .btn-success {
+      background: linear-gradient(180deg, #51df8a 0%, var(--success) 100%);
+      color: #fff;
+      box-shadow: var(--shadow-btn) var(--success-dark), 0 10px 20px rgba(46, 204, 113, 0.28);
+    }
+    .btn-success:active { box-shadow: 0 2px 0 var(--success-dark); }
+
+    .btn-ghost {
+      background: #ffffff;
+      color: #495057;
+      border: 2px solid #dee2e6;
+      box-shadow: 0 4px 0 #dee2e6;
+      font-size: 1rem;
+      padding: 12px 24px;
+    }
+    .btn-ghost:active { box-shadow: 0 1px 0 #dee2e6; }
+
+    .credit-badge {
+      margin-top: 24px;
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px dashed #ced4da;
+    }
+
+    /* ============================
+       نوار وضعیت بالای بازی (HUD)
+       ============================ */
+    .hud-bar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 22px rgba(45, 52, 54, 0.08);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-greeting {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .pill-stage { color: #5c7cfa; border: 2px solid #dbe4ff; }
+    .pill-star { color: #e67700; border: 2px solid #ffe066; }
+
+    .star-pop {
+      animation: starPulse 0.5s ease;
+    }
+    @keyframes starPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35) rotate(12deg); }
+      100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid #d0ebff;
+      background: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #d0ebff;
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d0ebff;
+    }
+
+    /* نوار پیشرفت */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffd166, #ff7b54);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ============================
+       بخش سؤال و پخش صدا
+       ============================ */
+    .question-area {
+      margin-bottom: 20px;
+    }
+
+    .prompt-text {
+      font-size: clamp(1.2rem, 3.8vw, 1.55rem);
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .sound-btn {
+      padding: 10px 22px;
+      font-size: 1rem;
+    }
+
+    /* ============================
+       شبکه ۴ گزینه‌ای SVG
+       ============================ */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid {
+        gap: 18px;
+      }
+      .card-panel {
+        padding: 32px 30px;
+      }
+    }
+
+    .option-card {
+      background: #ffffff;
+      border: 4px solid #edf2f7;
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 7px 0 #e2e8f0;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.16s ease, background 0.2s ease;
+      position: relative;
+      min-height: 150px;
+    }
+
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-4px);
+      border-color: #ffd8a8;
+      box-shadow: 0 11px 0 #ffe8cc;
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #e2e8f0;
+    }
+
+    .option-card svg {
+      width: 92px;
+      height: 92px;
+      max-width: 100%;
+      transition: transform 0.25s ease;
+    }
+    .option-card:hover:not(:disabled) svg {
+      transform: scale(1.07);
+    }
+
+    .option-label {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #343a40;
+    }
+
+    .option-card.correct {
+      border-color: var(--success);
+      background: #ebfbee;
+      box-shadow: 0 7px 0 var(--success-dark);
+      animation: correctPop 0.45s ease;
+    }
+
+    .option-card.wrong {
+      border-color: var(--danger);
+      background: #fff0f3;
+      box-shadow: 0 7px 0 #e03156;
+      animation: shakeWrong 0.45s ease;
+    }
+
+    .option-card.dimmed {
+      opacity: 0.48;
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* ============================
+       کارت بازخورد و توضیحات
+       ============================ */
+    .feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      animation: popIn 0.35s ease;
+    }
+    .feedback-box.show {
+      display: block;
+    }
+    .feedback-box.is-correct {
+      background: #ebfbee;
+      border: 3px solid #8ce99a;
+    }
+    .feedback-box.is-wrong {
+      background: #fff0f3;
+      border: 3px solid #ffa8b8;
+    }
+
+    .feedback-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .is-correct .feedback-title { color: #2b8a3e; }
+    .is-wrong .feedback-title { color: #c92a2a; }
+
+    .feedback-fact {
+      font-size: 0.98rem;
+      color: #495057;
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+
+    /* ============================
+       صفحه انتقال مرحله و پایان
+       ============================ */
+    .badge-svg {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 14px;
+      display: block;
+      animation: gentleBounce 2.5s infinite ease-in-out;
+    }
+
+    .summary-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff9db;
+      border: 3px solid #ffe066;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #e67700;
+      margin: 14px 0 22px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- اشکال شناور پس‌زمینه -->
+  <div class="bg-bubble b1"></div>
+  <div class="bg-bubble b2"></div>
+  <div class="bg-bubble b3"></div>
+  <div class="bg-bubble b4"></div>
+
+  <!-- بوم جشن کاغذرنگی -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app-shell">
+
+    <!-- =====================
+         ۱. صفحه خوش‌آمدگویی
+         ===================== -->
+    <section id="screen-intro" class="screen active">
+      <div class="card-panel">
+        <span class="bismillah-pill">الهی به امید تو</span>
+
+        <!-- آیکون وکتور هدفون و ستاره -->
+        <svg class="hero-icon" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="#fff0e6" stroke="#ff926b" stroke-width="5" />
+          <path d="M32 64 C32 42, 88 42, 88 64" fill="none" stroke="#4dabf7" stroke-width="10" stroke-linecap="round"/>
+          <rect x="24" y="58" width="18" height="30" rx="9" fill="#ff7b54" />
+          <rect x="78" y="58" width="18" height="30" rx="9" fill="#ff7b54" />
+          <path d="M60 48 L64.5 57.5 L75 59 L67.2 66.4 L69.1 77 L60 72 L50.9 77 L52.8 66.4 L45 59 L55.5 57.5 Z" fill="#ffd166" stroke="#f08c00" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+
+        <h1 class="main-title">گوش کن و پیدا کن</h1>
+        <p class="subtitle">
+          به صدا یا راهنما خوب گوش کن و تصویر درست را انتخاب کن!<br />
+          آماده‌ای با هم ستاره‌ها را جمع کنیم؟
+        </p>
+
+        <div class="name-box">
+          <label for="player-name-input" class="name-label">مهربانم، نام زیبایت را بنویس:</label>
+          <input
+            id="player-name-input"
+            class="name-input"
+            type="text"
+            maxlength="24"
+            placeholder="مثلاً: سارا، علی، آوا..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="btn-start" class="btn btn-primary" type="button">
+          <span>شروع بازی</span>
+          <span>🚀</span>
+        </button>
+
+        <div>
+          <span class="credit-badge">طراحی شده برای یادگیری شاد و خلاقانه کودکان ✨</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================
+         ۲. صفحه اصلی بازی
+         ===================== -->
+    <section id="screen-game" class="screen">
+      <!-- نوار وضعیت بالا (HUD) -->
+      <header class="hud-bar">
+        <div class="hud-greeting">
+          <span>👋</span>
+          <span id="hud-name">سلام دوست خوبم!</span>
+        </div>
+
+        <div class="hud-stats">
+          <span class="pill pill-stage" id="hud-progress">مرحله ۱ • ۱/۴</span>
+          <span class="pill pill-star" id="hud-stars-pill">
+            <span>⭐</span>
+            <span id="hud-stars">۰</span>
+          </span>
+          <button id="btn-mute" class="icon-btn" type="button" title="قطع/وصل صدا" aria-label="قطع یا وصل صدا">🔊</button>
+        </div>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="card-panel">
+        <div class="question-area">
+          <p id="prompt-text" class="prompt-text">در حال آماده‌سازی سؤال...</p>
+          <button id="btn-play-sound" class="btn btn-secondary sound-btn" type="button">
+            <span>🔊</span>
+            <span>پخش صدا / راهنما</span>
+          </button>
+        </div>
+
+        <div id="options-grid" class="options-grid">
+          <!-- گزینه‌های SVG به‌صورت پویا ساخته می‌شوند -->
+        </div>
+
+        <!-- کادر بازخورد و توضیحات آموزشی -->
+        <div id="feedback-box" class="feedback-box" role="status" aria-live="polite">
+          <div id="feedback-title" class="feedback-title"></div>
+          <p id="feedback-fact" class="feedback-fact"></p>
+          <button id="btn-next" class="btn btn-success" type="button" style="display: none;">
+            <span>ادامه</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================
+         ۳. صفحه انتقال به مرحله ۲
+         ===================== -->
+    <section id="screen-transition" class="screen">
+      <div class="card-panel">
+        <svg class="badge-svg" viewBox="0 0 140 140" aria-hidden="true">
+          <circle cx="70" cy="70" r="62" fill="#e7f5ff" stroke="#74c0fc" stroke-width="6" />
+          <path d="M70 25 L81 51 L109 53 L88 71 L94 99 L70 84 L46 99 L52 71 L31 53 L59 51 Z" fill="#ffd166" stroke="#f08c00" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="57" cy="63" r="3.5" fill="#2d3436"/>
+          <circle cx="83" cy="63" r="3.5" fill="#2d3436"/>
+          <path d="M62 73 Q70 80 78 73" fill="none" stroke="#2d3436" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+
+        <h2 class="main-title" style="font-size: 2rem;">آفرین! مرحله اول تموم شد 🎉</h2>
+        <p id="transition-text" class="subtitle">
+          مرحله اول رو با موفقیت گذروندی! حالا آماده‌ای بریم سراغ مرحله دوم که یکم هیجان‌انگیزتره؟
+        </p>
+
+        <button id="btn-continue-stage2" class="btn btn-primary" type="button">
+          <span>ادامه بازی (مرحله ۲)</span>
+          <span>🌟</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================
+         ۴. صفحه پایان و کارنامه
+         ===================== -->
+    <section id="screen-summary" class="screen">
+      <div class="card-panel">
+        <svg class="badge-svg" viewBox="0 0 140 140" aria-hidden="true">
+          <!-- جام قهرمانی وکتور -->
+          <path d="M40 34 H100 V56 C100 78 85 90 70 90 C55 90 40 78 40 56 Z" fill="#ffd166" stroke="#f08c00" stroke-width="4"/>
+          <path d="M40 44 H26 C26 62 34 68 42 68" fill="none" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/>
+          <path d="M100 44 H114 C114 62 106 68 98 68" fill="none" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/>
+          <rect x="63" y="90" width="14" height="18" fill="#fab005" stroke="#f08c00" stroke-width="3"/>
+          <rect x="46" y="108" width="48" height="12" rx="6" fill="#ff7b54" stroke="#e85d35" stroke-width="3"/>
+          <path d="M70 46 L74 55 L84 56 L77 62 L79 72 L70 67 L61 72 L63 62 L56 56 L66 55 Z" fill="#fff9db"/>
+        </svg>
+
+        <h2 id="summary-title" class="main-title" style="font-size: 2.1rem;">آفرین قهرمان!</h2>
+        <p id="summary-subtitle" class="subtitle">
+          تو تمام سؤال‌های هر دو مرحله را با دقت گوش دادی و پاسخ دادی!
+        </p>
+
+        <div class="summary-stars">
+          <span>⭐</span>
+          <span id="summary-stars-count">۰ از ۸</span>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play-again" class="btn btn-primary" type="button">
+            <span>بازی دوباره</span>
+            <span>🔄</span>
+          </button>
+          <button id="btn-new-name" class="btn btn-ghost" type="button">
+            <span>شروع با نام جدید</span>
+            <span>✏️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       ۱. بانک سؤال‌ها و آیکون‌های وکتور (SVG)
+       برای ویرایش یا افزودن سؤال جدید، کافی است این آرایه را تغییر دهید.
+       ===================================================================== */
+    const ICONS = {
+      apple: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 26 C52 14, 62 10, 68 12" fill="none" stroke="#5c940d" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="62" cy="20" rx="10" ry="6" transform="rotate(-25 62 20)" fill="#74b816"/>
+          <path d="M50 30 C32 22, 16 38, 22 62 C26 80, 40 90, 50 84 C60 90, 74 80, 78 62 C84 38, 68 22, 50 30 Z" fill="#ff5c5c" stroke="#c92a2a" stroke-width="3.5"/>
+          <ellipse cx="36" cy="46" rx="5" ry="10" transform="rotate(-18 36 46)" fill="rgba(255,255,255,0.45)"/>
+        </svg>`,
+      banana: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M26 24 C22 52, 42 82, 78 74 C60 72, 42 54, 38 22 Z" fill="#ffe066" stroke="#e67700" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M26 24 L38 22" stroke="#5c3d2e" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="78" cy="74" r="3.5" fill="#5c3d2e"/>
+        </svg>`,
+      sun: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g stroke="#f08c00" stroke-width="5" stroke-linecap="round">
+            <line x1="50" y1="8" x2="50" y2="20"/>
+            <line x1="50" y1="80" x2="50" y2="92"/>
+            <line x1="8" y1="50" x2="20" y2="50"/>
+            <line x1="80" y1="50" x2="92" y2="50"/>
+            <line x1="20" y1="20" x2="29" y2="29"/>
+            <line x1="71" y1="71" x2="80" y2="80"/>
+            <line x1="80" y1="20" x2="71" y2="29"/>
+            <line x1="29" y1="71" x2="20" y2="80"/>
+          </g>
+          <circle cx="50" cy="50" r="24" fill="#ffd166" stroke="#f08c00" stroke-width="3.5"/>
+          <circle cx="42" cy="46" r="2.8" fill="#2d3436"/>
+          <circle cx="58" cy="46" r="2.8" fill="#2d3436"/>
+          <path d="M42 56 Q50 63 58 56" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      moon: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M64 16 C40 20, 26 42, 34 66 C40 82, 58 90, 74 84 C54 84, 42 66, 46 46 C48 34, 56 24, 64 16 Z" fill="#a5d8ff" stroke="#1c7ed6" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M70 30 L73 36 L79 37 L74.5 41 L75.5 47 L70 44 L64.5 47 L65.5 41 L61 37 L67 36 Z" fill="#ffd166"/>
+        </svg>`,
+      cat: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="24,42 28,16 48,32" fill="#ffa94d" stroke="#d9480f" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="76,42 72,16 52,32" fill="#ffa94d" stroke="#d9480f" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="50" cy="56" r="30" fill="#ffd8a8" stroke="#d9480f" stroke-width="3.5"/>
+          <circle cx="39" cy="52" r="4" fill="#2d3436"/>
+          <circle cx="61" cy="52" r="4" fill="#2d3436"/>
+          <polygon points="46,60 54,60 50,65" fill="#ff6b6b"/>
+          <path d="M44 70 Q50 75 56 70" fill="none" stroke="#2d3436" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="56" x2="30" y2="58" stroke="#2d3436" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="70" y1="58" x2="84" y2="56" stroke="#2d3436" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      fish: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="72,50 92,32 92,68" fill="#ff922b" stroke="#d9480f" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="46" cy="50" rx="30" ry="22" fill="#4dabf7" stroke="#1864ab" stroke-width="3.5"/>
+          <circle cx="30" cy="46" r="4.5" fill="#fff"/>
+          <circle cx="29" cy="46" r="2.2" fill="#2d3436"/>
+          <path d="M48 34 C44 44, 44 56, 48 66" fill="none" stroke="#a5d8ff" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+      house: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="14,48 50,16 86,48" fill="#ff6b6b" stroke="#c92a2a" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="24" y="48" width="52" height="38" rx="4" fill="#fff3bf" stroke="#e67700" stroke-width="3.5"/>
+          <rect x="42" y="60" width="16" height="26" rx="3" fill="#a0522d" stroke="#5c3d2e" stroke-width="2.5"/>
+          <rect x="30" y="56" width="10" height="10" rx="2" fill="#74c0fc" stroke="#1864ab" stroke-width="2"/>
+          <rect x="60" y="56" width="10" height="10" rx="2" fill="#74c0fc" stroke="#1864ab" stroke-width="2"/>
+        </svg>`,
+      car: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M22 52 L32 32 H68 L78 52 Z" fill="#74c0fc" stroke="#1864ab" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="12" y="50" width="76" height="24" rx="10" fill="#ff6b6b" stroke="#c92a2a" stroke-width="3.5"/>
+          <circle cx="30" cy="74" r="10" fill="#343a40" stroke="#212529" stroke-width="3"/>
+          <circle cx="30" cy="74" r="4" fill="#dee2e6"/>
+          <circle cx="70" cy="74" r="10" fill="#343a40" stroke="#212529" stroke-width="3"/>
+          <circle cx="70" cy="74" r="4" fill="#dee2e6"/>
+        </svg>`,
+      redCircle: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="34" fill="#ff5c5c" stroke="#c92a2a" stroke-width="4.5"/>
+          <ellipse cx="38" cy="36" rx="7" ry="12" transform="rotate(-35 38 36)" fill="rgba(255,255,255,0.4)"/>
+        </svg>`,
+      blueSquare: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <rect x="18" y="18" width="64" height="64" rx="10" fill="#4dabf7" stroke="#1864ab" stroke-width="4.5"/>
+          <rect x="26" y="26" width="16" height="10" rx="4" fill="rgba(255,255,255,0.4)"/>
+        </svg>`,
+      greenTriangle: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="50,14 86,80 14,80" fill="#51cf66" stroke="#2b8a3e" stroke-width="4.5" stroke-linejoin="round"/>
+        </svg>`,
+      yellowStar: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 12 L61 36 L88 39 L68 57 L73 84 L50 71 L27 84 L32 57 L12 39 L39 36 Z" fill="#ffd166" stroke="#f08c00" stroke-width="4" stroke-linejoin="round"/>
+        </svg>`,
+      twoCherries: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M34 62 Q40 30 56 18" fill="none" stroke="#5c940d" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M66 64 Q64 34 56 18" fill="none" stroke="#5c940d" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="34" cy="68" r="16" fill="#ff5c5c" stroke="#c92a2a" stroke-width="3.5"/>
+          <circle cx="66" cy="70" r="16" fill="#ff5c5c" stroke="#c92a2a" stroke-width="3.5"/>
+        </svg>`,
+      threeBalloons: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M28 50 L46 86 M50 42 L50 86 M72 50 L54 86" stroke="#868e96" stroke-width="2.5"/>
+          <ellipse cx="28" cy="36" rx="14" ry="18" fill="#ff6b6b" stroke="#c92a2a" stroke-width="2.5"/>
+          <ellipse cx="72" cy="36" rx="14" ry="18" fill="#4dabf7" stroke="#1864ab" stroke-width="2.5"/>
+          <ellipse cx="50" cy="28" rx="15" ry="19" fill="#ffd166" stroke="#f08c00" stroke-width="2.5"/>
+        </svg>`,
+      oneHeart: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 84 C20 64, 14 40, 28 26 C38 16, 48 24, 50 32 C52 24, 62 16, 72 26 C86 40, 80 64, 50 84 Z" fill="#ff5c77" stroke="#c2255c" stroke-width="4"/>
+        </svg>`,
+      fourDots: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="32" cy="32" r="14" fill="#9775fa" stroke="#5f3dc4" stroke-width="3.5"/>
+          <circle cx="68" cy="32" r="14" fill="#9775fa" stroke="#5f3dc4" stroke-width="3.5"/>
+          <circle cx="32" cy="68" r="14" fill="#9775fa" stroke="#5f3dc4" stroke-width="3.5"/>
+          <circle cx="68" cy="68" r="14" fill="#9775fa" stroke="#5f3dc4" stroke-width="3.5"/>
+        </svg>`,
+      cloudRain: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M26 54 H74 C82 54 86 46 82 38 C78 30 68 28 62 32 C56 20 38 22 34 36 C24 36 18 46 26 54 Z" fill="#e7f5ff" stroke="#4dabf7" stroke-width="3.5" stroke-linejoin="round"/>
+          <line x1="34" y1="64" x2="30" y2="78" stroke="#339af0" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="50" y1="66" x2="46" y2="82" stroke="#339af0" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="66" y1="64" x2="62" y2="78" stroke="#339af0" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`,
+      book: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M16 26 C30 22, 42 26, 50 32 C58 26, 70 22, 84 26 V76 C70 72, 58 76, 50 82 C42 76, 30 72, 16 76 Z" fill="#fff9db" stroke="#f08c00" stroke-width="3.5" stroke-linejoin="round"/>
+          <line x1="50" y1="32" x2="50" y2="82" stroke="#f08c00" stroke-width="3.5"/>
+          <line x1="26" y1="42" x2="42" y2="42" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
+          <line x1="58" y1="42" x2="74" y2="42" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      clock: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="34" fill="#fff" stroke="#4dabf7" stroke-width="6"/>
+          <line x1="50" y1="50" x2="50" y2="30" stroke="#2d3436" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="50" y1="50" x2="66" y2="56" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="4" fill="#2d3436"/>
+        </svg>`,
+      umbrella: `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M16 52 C16 28, 84 28, 84 52 Z" fill="#ff8787" stroke="#c92a2a" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M50 52 V76 C50 82 40 82 40 76" fill="none" stroke="#5c3d2e" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    const STAGES = [
+      // مرحله ۱: تشخیص شنیداری–دیداری ساده
+      {
+        stageNumber: 1,
+        questions: [
+          {
+            prompt: "کدام میوه قرمز و گرد است و برای سلامتی خیلی خوب است؟",
+            speakText: "کدام میوه قرمز و گرد است؟ سیب را پیدا کن!",
+            fact: "سیب سرشار از ویتامین است و به قوی‌تر شدن دندان‌ها و بدن کمک می‌کند!",
+            options: [
+              { id: "apple", label: "سیب", icon: ICONS.apple, correct: true },
+              { id: "banana", label: "موز", icon: ICONS.banana, correct: false },
+              { id: "sun", label: "خورشید", icon: ICONS.sun, correct: false },
+              { id: "cat", label: "گربه", icon: ICONS.cat, correct: false }
+            ]
+          },
+          {
+            prompt: "کدام‌یک روزها در آسمان می‌درخشد و زمین را گرم می‌کند؟",
+            speakText: "کدام‌یک روزها در آسمان می‌درخشد؟ خورشید را پیدا کن!",
+            fact: "خورشید منبع اصلی نور و گرمای زمین است و به گیاهان کمک می‌کند رشد کنند.",
+            options: [
+              { id: "moon", label: "ماه", icon: ICONS.moon, correct: false },
+              { id: "sun", label: "خورشید", icon: ICONS.sun, correct: true },
+              { id: "fish", label: "ماهی", icon: ICONS.fish, correct: false },
+              { id: "house", label: "خانه", icon: ICONS.house, correct: false }
+            ]
+          },
+          {
+            prompt: "کدام حیوان داخل آب شنا می‌کند و باله دارد؟",
+            speakText: "کدام حیوان داخل آب شنا می‌کند؟ ماهی را پیدا کن!",
+            fact: "ماهی‌ها با آبشش‌هایشان زیر آب نفس می‌کشند!",
+            options: [
+              { id: "cat", label: "گربه", icon: ICONS.cat, correct: false },
+              { id: "car", label: "ماشین", icon: ICONS.car, correct: false },
+              { id: "fish", label: "ماهی", icon: ICONS.fish, correct: true },
+              { id: "apple", label: "سیب", icon: ICONS.apple, correct: false }
+            ]
+          },
+          {
+            prompt: "وقتی می‌خواهیم با خانواده به مسافرت برویم، سوار کدام می‌شویم؟",
+            speakText: "برای مسافرت با خانواده سوار کدام می‌شویم؟ ماشین را پیدا کن!",
+            fact: "بستن کمربند ایمنی در ماشین همیشه از ما محافظت می‌کند!",
+            options: [
+              { id: "house", label: "خانه", icon: ICONS.house, correct: false },
+              { id: "banana", label: "موز", icon: ICONS.banana, correct: false },
+              { id: "moon", label: "ماه", icon: ICONS.moon, correct: false },
+              { id: "car", label: "ماشین", icon: ICONS.car, correct: true }
+            ]
+          }
+        ]
+      },
+      // مرحله ۲: رنگ و شکل، شمارش و دقت شنیداری
+      {
+        stageNumber: 2,
+        questions: [
+          {
+            prompt: "روی شکلی بزن که سه گوشه دارد و رنگش سبز است!",
+            speakText: "شکلی را پیدا کن که سه گوشه دارد و رنگش سبز است!",
+            fact: "به این شکل «مثلث» می‌گویند؛ مثلث همیشه ۳ ضلع و ۳ گوشه دارد.",
+            options: [
+              { id: "redCircle", label: "دایره قرمز", icon: ICONS.redCircle, correct: false },
+              { id: "greenTriangle", label: "مثلث سبز", icon: ICONS.greenTriangle, correct: true },
+              { id: "blueSquare", label: "مربع آبی", icon: ICONS.blueSquare, correct: false },
+              { id: "yellowStar", label: "ستاره زرد", icon: ICONS.yellowStar, correct: false }
+            ]
+          },
+          {
+            prompt: "در کدام تصویر دقیقاً سه تا بادکنک می‌بینی؟",
+            speakText: "بشمار و تصویری را انتخاب کن که سه تا بادکنک دارد!",
+            fact: "۱، ۲، ۳! عالی شمردی! بادکنک‌ها پر از هوا هستند.",
+            options: [
+              { id: "twoCherries", label: "گیلاس", icon: ICONS.twoCherries, correct: false },
+              { id: "oneHeart", label: "قلب", icon: ICONS.oneHeart, correct: false },
+              { id: "threeBalloons", label: "بادکنک‌ها", icon: ICONS.threeBalloons, correct: true },
+              { id: "fourDots", label: "دایره‌های بنفش", icon: ICONS.fourDots, correct: false }
+            ]
+          },
+          {
+            prompt: "وقتی باران می‌بارد، کدام وسیله ما را خشک نگه می‌دارد؟",
+            speakText: "در روزهای بارانی از کدام وسیله استفاده می‌کنیم؟ چتر را پیدا کن!",
+            fact: "چتر جلوی خیس شدن ما را می‌گیرد و بعد از باران می‌توانیم با آن بازی کنیم.",
+            options: [
+              { id: "umbrella", label: "چتر", icon: ICONS.umbrella, correct: true },
+              { id: "book", label: "کتاب", icon: ICONS.book, correct: false },
+              { id: "clock", label: "ساعت", icon: ICONS.clock, correct: false },
+              { id: "sun", label: "خورشید", icon: ICONS.sun, correct: false }
+            ]
+          },
+          {
+            prompt: "کدام وسیله به ما نشان می‌دهد الان ساعت چند است؟",
+            speakText: "کدام وسیله زمان را به ما نشان می‌دهد؟ ساعت را پیدا کن!",
+            fact: "عقربه کوچک ساعت‌ها را و عقربه بزرگ دقیقه‌ها را نشان می‌دهد.",
+            options: [
+              { id: "cloudRain", label: "ابر بارانی", icon: ICONS.cloudRain, correct: false },
+              { id: "book", label: "کتاب", icon: ICONS.book, correct: false },
+              { id: "umbrella", label: "چتر", icon: ICONS.umbrella, correct: false },
+              { id: "clock", label: "ساعت", icon: ICONS.clock, correct: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       ۲. مدیریت وضعیت بازی و متغیرها
+       ===================================================================== */
+    const state = {
+      playerName: "دوست خوبم",
+      stageIndex: 0,
+      questionIndex: 0,
+      stars: 0,
+      muted: false,
+      answered: false
+    };
+
+    const totalQuestions = STAGES.reduce((sum, s) => sum + s.questions.length, 0);
+
+    // ارجاع به عناصر DOM
+    const screens = {
+      intro: document.getElementById("screen-intro"),
+      game: document.getElementById("screen-game"),
+      transition: document.getElementById("screen-transition"),
+      summary: document.getElementById("screen-summary")
+    };
+
+    const el = {
+      nameInput: document.getElementById("player-name-input"),
+      btnStart: document.getElementById("btn-start"),
+      hudName: document.getElementById("hud-name"),
+      hudProgress: document.getElementById("hud-progress"),
+      hudStars: document.getElementById("hud-stars"),
+      hudStarsPill: document.getElementById("hud-stars-pill"),
+      btnMute: document.getElementById("btn-mute"),
+      progressFill: document.getElementById("progress-fill"),
+      promptText: document.getElementById("prompt-text"),
+      btnPlaySound: document.getElementById("btn-play-sound"),
+      optionsGrid: document.getElementById("options-grid"),
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackTitle: document.getElementById("feedback-title"),
+      feedbackFact: document.getElementById("feedback-fact"),
+      btnNext: document.getElementById("btn-next"),
+      transitionText: document.getElementById("transition-text"),
+      btnContinueStage2: document.getElementById("btn-continue-stage2"),
+      summaryTitle: document.getElementById("summary-title"),
+      summarySubtitle: document.getElementById("summary-subtitle"),
+      summaryStarsCount: document.getElementById("summary-stars-count"),
+      btnPlayAgain: document.getElementById("btn-play-again"),
+      btnNewName: document.getElementById("btn-new-name")
+    };
+
+    /* =====================================================================
+       ۳. تبدیل اعداد انگلیسی به فارسی
+       ===================================================================== */
+    function toFaDigits(num) {
+      const fa = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
+      return String(num).replace(/\d/g, (d) => fa[d]);
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =====================================================================
+       ۴. موتور صوتی داخلی (Web Audio API + Web Speech API)
+       ===================================================================== */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.16, type = "sine", delay = 0, gainVal = 0.14) {
+      if (state.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+
+      const start = ctx.currentTime + delay;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.18, "triangle", 0, 0.16);
+      playTone(659.25, 0.18, "triangle", 0.12, 0.16);
+      playTone(783.99, 0.28, "triangle", 0.24, 0.18);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.18, "sine", 0, 0.12);
+      playTone(210, 0.25, "sine", 0.14, 0.12);
+    }
+
+    function playClickSound() {
+      playTone(440, 0.08, "sine", 0, 0.09);
+    }
+
+    function speakPrompt(text) {
+      if (state.muted) return;
+      playClickSound();
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "fa-IR";
+          utter.rate = 0.92;
+          utter.pitch = 1.08;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // اگر مرورگر از TTS فارسی پشتیبانی نکند، بی‌صدا ادامه می‌دهیم
+        }
+      }
+    }
+
+    /* =====================================================================
+       ۵. جشن کاغذرنگی (Confetti Canvas)
+       ===================================================================== */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiRaf = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 70) {
+      const colors = ["#ff7b54", "#ffd166", "#51cf66", "#4dabf7", "#ff6b6b", "#b197fc"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -Math.random() * 9 - 4,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 100
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.life > 0);
+
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28; // جاذبه
+        p.rotation += p.vRot;
+        p.life -= 1.2;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rotation * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.life / 100);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      }
+
+      if (confettiPieces.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =====================================================================
+       ۶. منطق اجرای مراحل و سؤال‌ها
+       ===================================================================== */
+    function getCompletedCount() {
+      let done = 0;
+      for (let i = 0; i < state.stageIndex; i++) {
+        done += STAGES[i].questions.length;
+      }
+      return done + state.questionIndex;
+    }
+
+    function updateHUD() {
+      const stage = STAGES[state.stageIndex];
+      el.hudName.textContent = `سلام ${state.playerName} جان!`;
+      el.hudProgress.textContent = `مرحله ${toFaDigits(stage.stageNumber)} • ${toFaDigits(state.questionIndex + 1)}/${toFaDigits(stage.questions.length)}`;
+      el.hudStars.textContent = toFaDigits(state.stars);
+
+      const percent = Math.round((getCompletedCount() / totalQuestions) * 100);
+      el.progressFill.style.width = `${percent}%`;
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      const stage = STAGES[state.stageIndex];
+      const q = stage.questions[state.questionIndex];
+
+      updateHUD();
+      el.promptText.textContent = q.prompt;
+
+      // پنهان کردن کادر بازخورد
+      el.feedbackBox.className = "feedback-box";
+      el.btnNext.style.display = "none";
+
+      // ساخت کارت‌های گزینه
+      el.optionsGrid.innerHTML = "";
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        btn.innerHTML = `${opt.icon}<span class="option-label">${opt.label}</span>`;
+        btn.addEventListener("click", () => handleAnswer(btn, opt, q));
+        el.optionsGrid.appendChild(btn);
+      });
+
+      // پخش کوتاه صدا برای اعلام سؤال جدید
+      setTimeout(() => speakPrompt(q.speakText), 320);
+    }
+
+    function handleAnswer(btn, opt, q) {
+      if (state.answered) return;
+
+      if (opt.correct) {
+        state.answered = true;
+        state.stars += 1;
+        updateHUD();
+
+        el.hudStarsPill.classList.remove("star-pop");
+        void el.hudStarsPill.offsetWidth;
+        el.hudStarsPill.classList.add("star-pop");
+
+        // علامت‌گذاری کارت درست و کمرنگ کردن بقیه
+        const allCards = el.optionsGrid.querySelectorAll(".option-card");
+        allCards.forEach((card) => {
+          card.disabled = true;
+          if (card === btn) card.classList.add("correct");
+          else card.classList.add("dimmed");
+        });
+
+        playSuccessChime();
+        launchConfetti(65);
+
+        el.feedbackTitle.textContent = `آفرین ${state.playerName} جان! 🌟`;
+        el.feedbackFact.textContent = q.fact;
+        el.feedbackBox.className = "feedback-box show is-correct";
+        el.btnNext.style.display = "inline-flex";
+      } else {
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+        playWrongSound();
+
+        el.feedbackTitle.textContent = "دوباره تلاش کن عزیزم! 💪";
+        el.feedbackFact.textContent = "یه بار دیگه به راهنما گوش کن و گزینه درست را پیدا کن.";
+        el.feedbackBox.className = "feedback-box show is-wrong";
+        el.btnNext.style.display = "none";
+      }
+    }
+
+    function nextStep() {
+      playClickSound();
+      const stage = STAGES[state.stageIndex];
+      if (state.questionIndex < stage.questions.length - 1) {
+        state.questionIndex += 1;
+        renderQuestion();
+      } else if (state.stageIndex < STAGES.length - 1) {
+        // رفتن به صفحه انتقال مرحله ۲
+        el.transitionText.textContent = `${state.playerName} جان، مرحله اول رو با موفقیت گذروندی! حالا آماده‌ای بریم سراغ مرحله دوم؟`;
+        launchConfetti(90);
+        playSuccessChime();
+        showScreen("transition");
+      } else {
+        // پایان بازی
+        el.progressFill.style.width = "100%";
+        el.summaryTitle.textContent = `آفرین قهرمان، ${state.playerName} جان!`;
+        el.summaryStarsCount.textContent = `${toFaDigits(state.stars)} از ${toFaDigits(totalQuestions)}`;
+        launchConfetti(120);
+        playSuccessChime();
+        showScreen("summary");
+      }
+    }
+
+    function startGame(resetName = false) {
+      if (!resetName) {
+        const raw = el.nameInput.value.trim();
+        state.playerName = raw ? raw : "دوست خوبم";
+      }
+      state.stageIndex = 0;
+      state.questionIndex = 0;
+      state.stars = 0;
+      playClickSound();
+      showScreen("game");
+      renderQuestion();
+    }
+
+    /* =====================================================================
+       ۷. اتصال رویدادها (Event Listeners)
+       ===================================================================== */
+    el.btnStart.addEventListener("click", () => startGame(false));
+    el.nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startGame(false);
+    });
+
+    el.btnPlaySound.addEventListener("click", () => {
+      const q = STAGES[state.stageIndex].questions[state.questionIndex];
+      speakPrompt(q.speakText);
+    });
+
+    el.btnMute.addEventListener("click", () => {
+      state.muted = !state.muted;
+      el.btnMute.textContent = state.muted ? "🔇" : "🔊";
+      if (state.muted && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    el.btnNext.addEventListener("click", nextStep);
+
+    el.btnContinueStage2.addEventListener("click", () => {
+      playClickSound();
+      state.stageIndex = 1;
+      state.questionIndex = 0;
+      showScreen("game");
+      renderQuestion();
+    });
+
+    el.btnPlayAgain.addEventListener("click", () => startGame(true));
+
+    el.btnNewName.addEventListener("click", () => {
+      playClickSound();
+      el.nameInput.value = "";
+      showScreen("intro");
+      setTimeout(() => el.nameInput.focus(), 200);
+    });
+  </script>
+</body>
+</html>
